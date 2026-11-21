@@ -23,7 +23,7 @@ public abstract class ZombieMixin extends Mob {
         super(entityType, level);
     }
 
-    @Inject(method = "finalizeSpawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EquipmentSlot;getIndex()I"))
+    @Inject(method = "finalizeSpawn", at = @At("RETURN"))
     public void addCustomPumpkins(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, SpawnGroupData spawnGroupData, CallbackInfoReturnable<SpawnGroupData> cir) {
         if (getItemBySlot(EquipmentSlot.HEAD).isEmpty() && level instanceof Level l &&
                 HauntedHarvest.getSeasonManager().shouldWearCustomPumpkin(l)) {
