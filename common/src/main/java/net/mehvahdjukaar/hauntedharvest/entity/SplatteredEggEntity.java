@@ -3,6 +3,10 @@ package net.mehvahdjukaar.hauntedharvest.entity;
 import net.mehvahdjukaar.hauntedharvest.reg.ModRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -63,6 +67,17 @@ public class SplatteredEggEntity extends HangingEntity {
                 }
             }
         }
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+        return new ClientboundAddEntityPacket(this, this.getDirection().get3DDataValue(), this.getPos());
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket p_149626_) {
+        super.recreateFromPacket(p_149626_);
+        this.setDirection(Direction.from3DDataValue(p_149626_.getData()));
     }
 
     /**

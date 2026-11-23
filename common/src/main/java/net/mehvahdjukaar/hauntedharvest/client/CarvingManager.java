@@ -24,7 +24,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
@@ -37,12 +36,7 @@ public class CarvingManager implements PreparableReloadListener {
     @Override
     public CompletableFuture<Void> reload(SharedState sharedState, Executor executor,
                                           PreparationBarrier preparationBarrier, Executor executor2) {
-        Objects.requireNonNull(preparationBarrier);
-        return CompletableFuture.completedFuture(null)
-                .thenCompose(preparationBarrier::wait)
-                .thenAcceptAsync((preparation) -> {
-                    onTextureReload();
-                }, executor2);
+        return preparationBarrier.wait(null);
     }
 
     private static final LoadingCache<PumpkinCarvingData, CarvingVisuals> TEXTURE_CACHE = CacheBuilder.newBuilder()
@@ -166,9 +160,6 @@ public class CarvingManager implements PreparableReloadListener {
             super(PUMPKIN_BLUR, 512, (BlurTexture t) -> PumpkinTextureGenerator.drawBlur(t, t.carving));
             this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         }
-    }
-
-    public static void onTextureReload() {
     }
 
 

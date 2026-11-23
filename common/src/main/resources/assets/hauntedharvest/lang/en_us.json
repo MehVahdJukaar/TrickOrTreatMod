@@ -76,8 +76,6 @@
   "hauntedharvest.configuration.paper_bag": "Paper Bag",
   "hauntedharvest.configuration.paper_bag.hide_name_tag": "Hide Name Tag",
   "hauntedharvest.configuration.paper_bag.hide_name_tag.description": "Wearing a paper bag will hide the player's name tag",
-  "hauntedharvest.configuration.paper_bag.hide_from_enderman": "Hide From Enderman",
-  "hauntedharvest.configuration.paper_bag.hide_from_enderman.description": "Endermen will not attack players wearing a paper bag",
   "hauntedharvest.configuration.features.corn": "Corn",
   "hauntedharvest.configuration.features.grim_apple": "Grim Apple",
   "hauntedharvest.configuration.features.popcorn": "Popcorn",

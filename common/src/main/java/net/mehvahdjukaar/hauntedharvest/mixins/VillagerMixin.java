@@ -2,7 +2,10 @@ package net.mehvahdjukaar.hauntedharvest.mixins;
 
 import net.mehvahdjukaar.hauntedharvest.ai.HalloweenVillagerAI;
 import net.mehvahdjukaar.hauntedharvest.ai.IHalloweenVillager;
+import net.mehvahdjukaar.hauntedharvest.reg.ModRegistry;
 import net.mehvahdjukaar.moonlight.api.platform.ForgeHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -46,6 +49,10 @@ public abstract class VillagerMixin extends AbstractVillager implements IHallowe
 
     @Shadow
     public abstract Brain<Villager> getBrain();
+
+    @Shadow
+    private void releaseAllPois() {
+    }
 
     @Inject(method = ("customServerAiStep"), at = @At("RETURN"))
     protected void customServerAiStep(CallbackInfo ci) {
@@ -115,6 +122,10 @@ public abstract class VillagerMixin extends AbstractVillager implements IHallowe
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     public void hh$readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
         this.hauntedharvest$conversionTime = input.getIntOr("ConversionTime", -1);
+
+        //backward compat for 1.21.1. todo: remove later
+        input.read("Pumpkin", BlockPos.CODEC).ifPresent(p -> this.getBrain().setMemory(ModRegistry.PUMPKIN_POS.get(),
+                GlobalPos.of(this.level().dimension(), p)));
     }
 
     @Override
@@ -152,6 +163,7 @@ public abstract class VillagerMixin extends AbstractVillager implements IHallowe
             witch.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
 
             ForgeHelper.fireOnLivingConvert(this, witch);
+            this.releaseAllPois();
         });
 
         if (!this.isSilent()) {

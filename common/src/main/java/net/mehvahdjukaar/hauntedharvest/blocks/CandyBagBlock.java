@@ -144,9 +144,12 @@ public class CandyBagBlock extends Block implements EntityBlock {
             if (item.has(DataComponents.FOOD) && player.canEat(false) && !player.isCreative()) {
                 //eat cookies
                 ItemStack eaten = item.copy().split(1);
-                player.getFoodData().eat(eaten.get(DataComponents.FOOD));
                 Consumable consumable = eaten.get(DataComponents.CONSUMABLE);
-                if (consumable != null) consumable.onConsume(level, player, eaten);
+                if (consumable != null) {
+                    consumable.onConsume(level, player, eaten);
+                } else {
+                    player.getFoodData().eat(eaten.get(DataComponents.FOOD));
+                }
                 delta = -1;
                 if (level.isClientSide()) {
                     ParticleOptions particleOptions = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(item));
