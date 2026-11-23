@@ -65,7 +65,7 @@ public class CarvedPumpkinBlockModel implements CustomBlockModel {
         for (int x = 0; x < pixels.length; x++) {
             int length = 0;
             int startY = 0;
-            TextureAtlasSprite prevColor = pixels[0][x];
+            TextureAtlasSprite prevColor = pixels[x][0];
             for (int y = 0; y <= pixels[x].length; y++) {
                 TextureAtlasSprite current = null;
                 if (y < pixels[x].length) {
