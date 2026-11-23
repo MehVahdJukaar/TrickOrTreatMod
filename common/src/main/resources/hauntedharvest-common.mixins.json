@@ -18,10 +18,7 @@
     "CrossedArmsItemLayerMixin",
     "GuiMixin",
     "SnowGolemHeadLayerMixin",
-    "SnowGolemRendererMixin",
-    "SnowGolemRenderStateMixin",
-    "VillagerRendererMixin",
-    "VillagerRenderStateMixin"
+    "VillagerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

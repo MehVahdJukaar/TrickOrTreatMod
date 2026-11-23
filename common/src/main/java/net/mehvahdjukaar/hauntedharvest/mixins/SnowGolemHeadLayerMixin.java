@@ -1,7 +1,7 @@
 package net.mehvahdjukaar.hauntedharvest.mixins;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.mehvahdjukaar.hauntedharvest.client.ICustomPumpkinRenderState;
+import net.mehvahdjukaar.hauntedharvest.reg.ClientRegistry;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.SnowGolemHeadLayer;
@@ -21,8 +21,8 @@ public abstract class SnowGolemHeadLayerMixin {
     )
     private void renderCustomPumpkin(PoseStack poseStack, SubmitNodeCollector collector, int light,
                                      SnowGolemRenderState state, float yRot, float xRot, CallbackInfo ci) {
-        ItemStackRenderState customPumpkin = ((ICustomPumpkinRenderState) state).hauntedharvest$getCustomPumpkin();
-        if (!customPumpkin.isEmpty()) {
+        ItemStackRenderState customPumpkin = ClientRegistry.CUSTOM_PUMPKIN.get(state);
+        if (customPumpkin != null) {
             customPumpkin.submit(poseStack, collector, light, LivingEntityRenderer.getOverlayCoords(state, 0.0F), state.outlineColor);
             poseStack.popPose();
             ci.cancel();

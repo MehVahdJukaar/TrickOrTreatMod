@@ -1,9 +1,7 @@
 package net.mehvahdjukaar.hauntedharvest.mixins;
 
 import net.mehvahdjukaar.hauntedharvest.HauntedHarvest;
-import net.mehvahdjukaar.hauntedharvest.ai.IHalloweenVillager;
 import net.mehvahdjukaar.hauntedharvest.client.HalloweenMaskLayer;
-import net.mehvahdjukaar.hauntedharvest.client.IHalloweenVillagerRenderState;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.renderer.entity.AgeableMobRenderer;
@@ -34,16 +32,8 @@ public abstract class VillagerRendererMixin extends AgeableMobRenderer<Villager,
         }
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;F)V",
-            at = @At("TAIL"))
-    public void extractHalloweenState(Villager villager, VillagerRenderState state, float partialTicks, CallbackInfo ci) {
-        var halloweenState = (IHalloweenVillagerRenderState) state;
-        halloweenState.hauntedharvest$setMaskTexture(HalloweenMaskLayer.getMaskTexture(villager));
-        halloweenState.hauntedharvest$setConverting(villager instanceof IHalloweenVillager v && v.hauntedharvest$isConverting());
-    }
-
     @Override
     protected boolean isShaking(VillagerRenderState state) {
-        return super.isShaking(state) || ((IHalloweenVillagerRenderState) state).hauntedharvest$isConverting();
+        return super.isShaking(state) || HalloweenMaskLayer.CONVERTING.get(state) != null;
     }
 }

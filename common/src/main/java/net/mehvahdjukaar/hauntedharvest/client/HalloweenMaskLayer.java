@@ -1,5 +1,7 @@
 package net.mehvahdjukaar.hauntedharvest.client;
 
+import net.mehvahdjukaar.hauntedharvest.ai.IHalloweenVillager;
+import net.mehvahdjukaar.moonlight.api.client.ExtraEntityRenderDataKey;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.mehvahdjukaar.hauntedharvest.HauntedHarvest;
 import net.mehvahdjukaar.hauntedharvest.client.model.HalloweenMaskModel;
@@ -29,6 +31,9 @@ public class HalloweenMaskLayer extends RenderLayer<VillagerRenderState, Village
             HauntedHarvest.res("textures/entity/villager/masks/paper_bag.png")
     };
 
+    public static final ExtraEntityRenderDataKey<Identifier> MASK_TEXTURE = ExtraEntityRenderDataKey.create(HauntedHarvest.res("mask_texture"));
+    public static final ExtraEntityRenderDataKey<Boolean> CONVERTING = ExtraEntityRenderDataKey.create(HauntedHarvest.res("converting"));
+
     private final HalloweenMaskModel maskModel;
 
     public HalloweenMaskLayer(RenderLayerParent<VillagerRenderState, VillagerModel> parent, EntityRendererProvider.Context context) {
@@ -37,14 +42,19 @@ public class HalloweenMaskLayer extends RenderLayer<VillagerRenderState, Village
     }
 
     @Nullable
-    public static Identifier getMaskTexture(Villager villager) {
+    public static Identifier getMaskTexture(Villager villager, VillagerRenderState state, float partialTicks) {
         if (!villager.isBaby() || !HauntedHarvest.isTrickOrTreatTime(villager.level())) return null;
         return TEXTURES[(int) Math.abs(villager.getUUID().getLeastSignificantBits() % (CommonConfigs.PAPER_BAG.get() ? 9 : 8))];
     }
 
+    @Nullable
+    public static Boolean isConverting(Villager villager, VillagerRenderState state, float partialTicks) {
+        return villager instanceof IHalloweenVillager v && v.hauntedharvest$isConverting() ? true : null;
+    }
+
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, VillagerRenderState state, float yRot, float xRot) {
-        Identifier mask = ((IHalloweenVillagerRenderState) state).hauntedharvest$getMaskTexture();
+        Identifier mask = MASK_TEXTURE.get(state);
         if (mask != null) {
             coloredCutoutModelCopyLayerRender(this.maskModel, mask, poseStack, collector, light, state, -1, 1);
         }

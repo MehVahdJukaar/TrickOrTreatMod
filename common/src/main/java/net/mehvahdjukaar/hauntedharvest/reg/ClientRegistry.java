@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.mehvahdjukaar.hauntedharvest.HauntedHarvest;
 import net.mehvahdjukaar.hauntedharvest.blocks.PumpkinType;
 import net.mehvahdjukaar.hauntedharvest.client.CarvedPumpkinSpecialRenderer;
+import net.mehvahdjukaar.hauntedharvest.client.HalloweenMaskLayer;
 import net.mehvahdjukaar.hauntedharvest.client.CarvedPumpkinTileRenderer;
 import net.mehvahdjukaar.hauntedharvest.client.SeasonConfigOverlay;
 import net.mehvahdjukaar.hauntedharvest.client.SplatteredEggRenderer;
@@ -14,15 +15,20 @@ import net.mehvahdjukaar.hauntedharvest.client.model.CarvedPumpkinBlockModel;
 import net.mehvahdjukaar.hauntedharvest.client.model.HalloweenMaskModel;
 import net.mehvahdjukaar.hauntedharvest.client.screens.CarvingTooltipComponent;
 import net.mehvahdjukaar.hauntedharvest.client.screens.PumpkinShowcaseWidget;
+import net.mehvahdjukaar.hauntedharvest.entity.ICustomPumpkinHolder;
 import net.mehvahdjukaar.hauntedharvest.integration.CompatHandler;
 import net.mehvahdjukaar.hauntedharvest.integration.PolytoneCompat;
 import net.mehvahdjukaar.hauntedharvest.items.components.PumpkinCarvingData;
+import net.mehvahdjukaar.moonlight.api.client.ExtraEntityRenderDataKey;
 import net.mehvahdjukaar.moonlight.api.misc.EventCalled;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.particle.HeartParticle;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.state.SnowGolemRenderState;
+import net.minecraft.client.renderer.entity.state.VillagerRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -30,6 +36,11 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +73,9 @@ public class ClientRegistry {
                     .withTexture("Sampler0", texture)
                     .createRenderSetup()));
 
+    public static final ExtraEntityRenderDataKey<ItemStackRenderState> CUSTOM_PUMPKIN = ExtraEntityRenderDataKey.create(HauntedHarvest.res("custom_pumpkin"));
+
+
     public static SpriteId blockSprite(Identifier texture) {
         return new SpriteId(TextureAtlas.LOCATION_BLOCKS, texture);
     }
@@ -90,6 +104,7 @@ public class ClientRegistry {
         ClientHelper.addBlockEntityRenderersRegistration(ClientRegistry::registerBlockEntityRenderers);
         ClientHelper.addTooltipComponentRegistration(ClientRegistry::registerTooltipComponent);
         ClientHelper.addModelLayerRegistration(ClientRegistry::registerModelLayers);
+        ClientHelper.addEntityRenderDataRegistration(ClientRegistry::registerEntityRenderData);
         ClientHelper.addClientSetup(ClientRegistry::setup);
         ClientHelper.addRenderPipelineRegistration(e -> e.register(BLUR_PIPELINE));
         SeasonConfigOverlay.register();
@@ -120,6 +135,27 @@ public class ClientRegistry {
     private static void registerEntityRenderers(ClientHelper.EntityRendererEvent event) {
         event.register(ModRegistry.SPLATTERED_EGG_ENTITY.get(), SplatteredEggRenderer::new);
     }
+
+    @EventCalled
+    private static void registerEntityRenderData(ClientHelper.EntityRenderDataEvent event) {
+        event.register(Villager.class, VillagerRenderState.class, HalloweenMaskLayer.MASK_TEXTURE, HalloweenMaskLayer::getMaskTexture);
+        event.register(Villager.class, VillagerRenderState.class, HalloweenMaskLayer.CONVERTING, HalloweenMaskLayer::isConverting);
+        event.register(SnowGolem.class, SnowGolemRenderState.class, CUSTOM_PUMPKIN, ClientRegistry::extractCustomPumpkin);
+    }
+
+    @Nullable
+    private static ItemStackRenderState extractCustomPumpkin(SnowGolem golem, SnowGolemRenderState state, float partialTicks) {
+        if (golem instanceof ICustomPumpkinHolder cp) {
+            ItemStack stack = cp.hauntedharvest$getCustomPumpkin();
+            if (!stack.isEmpty()) {
+                ItemStackRenderState pumpkin = new ItemStackRenderState();
+                Minecraft.getInstance().getItemModelResolver().updateForLiving(pumpkin, stack, ItemDisplayContext.HEAD, golem);
+                return pumpkin;
+            }
+        }
+        return null;
+    }
+
 
     @EventCalled
     private static void registerTooltipComponent(ClientHelper.TooltipComponentEvent event) {
